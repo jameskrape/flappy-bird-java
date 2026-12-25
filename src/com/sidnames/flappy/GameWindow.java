@@ -8,13 +8,16 @@ import java.awt.event.ActionEvent;
 import javax.swing.SwingConstants;
 import java.awt.Font;
 import java.awt.Graphics;
+import java.awt.Image;
 import java.awt.Rectangle;
 
+import javax.imageio.ImageIO;
 import javax.swing.JLabel;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Random;
 
@@ -26,20 +29,18 @@ import java.awt.event.KeyListener;
 public class GameWindow extends JFrame implements ActionListener, KeyListener, MouseListener
 {	
 
-// PLACING AN IMAGE INSIDE OF A RECTANGLE/SHAPE:
-//	private Rectangle rectangle;
-//	Image img = new Image("/image/rifat.jpg");
-//	rectangle.setFill(new ImagePattern(img));
-	
 	public static GameWindow window;
 	
-    private static final File DEFAULT_PIPE = null;
-	private static final File RED_PIPE = null;
-	private static final File BLUE_PIPE = null;
-	private static final File PURPLE_PIPE = null;
-	private static final File GOLD_PIPE = null;
-	private static final File ORANGE_PIPE = null;
-	private static final File SMALL_PIPE = null;
+    private static final Image DEFAULT_PIPE = loadImage("pipe-green.png");
+	private static final Image RED_PIPE = loadImage("pipe-red.png");
+	private static final Image BLUE_PIPE = loadImage("pipe-blue.png");
+	private static final Image PURPLE_PIPE = loadImage("pipe-purple.png");
+	private static final Image GOLD_PIPE = loadImage("pipe-gold.png");
+	private static final Image ORANGE_PIPE = loadImage("pipe-orange.png");
+	private static final Image SMALL_PIPE = loadImage("pipe-green.png");
+	private static final Image BACKGROUND = loadImage("background.png");
+	private static final Image GROUND = loadImage("ground.png");
+	private static final Image BIRD = loadImage("bird.png");
 	
     private final int PIPE_GAP = 300; // aka "space"
     private final int PIPE_WIDTH = 100;
@@ -129,8 +130,9 @@ public class GameWindow extends JFrame implements ActionListener, KeyListener, M
 		}
 		else
 		{
-			Rectangle rect1 = new Rectangle(pipes.get(pipes.size() - 1).getRectangle().x + 600, GameWindow.FRAME_HEIGHT - height - 120, PIPE_WIDTH, height);
-			Rectangle rect2 = new Rectangle(pipes.get(pipes.size() - 1).getRectangle().x, 0, PIPE_WIDTH, GameWindow.FRAME_HEIGHT - height - PIPE_GAP);
+			int x = pipes.get(pipes.size() - 1).getRectangle().x + 600;
+			Rectangle rect1 = new Rectangle(x, GameWindow.FRAME_HEIGHT - height - 120, PIPE_WIDTH, height);
+			Rectangle rect2 = new Rectangle(x, 0, PIPE_WIDTH, GameWindow.FRAME_HEIGHT - height - PIPE_GAP);
 			Pipe pipe1 = new Pipe(rect1, randomPipeType());
 			Pipe pipe2 = new Pipe(rect2, randomPipeType());
 			pipes.add(pipe1);
@@ -138,12 +140,12 @@ public class GameWindow extends JFrame implements ActionListener, KeyListener, M
 		}
     }
     
-	public File randomPipeType()
+	public Image randomPipeType()
 	{
 		if (!GameWindow.isSmallPipe())
 		{
-			int rand = (int) (Math.random() * 9) + 1;
-			if (rand < 0 && rand >= 5)
+			int rand = (int) (Math.random() * 10) + 1;
+			if (rand <= 5)
 			{
 				// regular pipe
 				return DEFAULT_PIPE;
@@ -212,6 +214,19 @@ public class GameWindow extends JFrame implements ActionListener, KeyListener, M
 		}
 	}
 	
+	private static Image loadImage(String name)
+	{
+		File file = new File("art", name);
+		try
+		{
+			return ImageIO.read(file);
+		}
+		catch (IOException e)
+		{
+			throw new IllegalStateException("Cannot read " + file + ". Run the game from the repo folder.", e);
+		}
+	}
+
 	public static boolean isSmallPipe()
 	{
 		return smallPipe;
@@ -229,18 +244,14 @@ public class GameWindow extends JFrame implements ActionListener, KeyListener, M
 	
 	public void repaint(Graphics g)
 	{
-		g.setColor(Color.cyan);
-		g.fillRect(0, 0, FRAME_WIDTH, FRAME_HEIGHT);
-		g.setColor(Color.orange);
-		g.fillRect(0, FRAME_HEIGHT - 120, FRAME_WIDTH, 120);
-		g.setColor(Color.green);
-		g.fillRect(0, FRAME_HEIGHT - 120, FRAME_WIDTH, 20);
-		g.setColor(Color.red);
-		g.fillRect(bird.getRect().x, bird.getRect().y, bird.getRect().width, bird.getRect().height);
+		g.drawImage(BACKGROUND, 0, 0, FRAME_WIDTH, FRAME_HEIGHT, null);
 		for (Pipe temp : pipes)
 		{
 			paintPipe(g, temp);
 		}
+		g.drawImage(GROUND, 0, FRAME_HEIGHT - 120, FRAME_WIDTH, 120, null);
+		// drawn larger than the 20x20 hitbox so it is visible
+		g.drawImage(BIRD, bird.getRect().x - 12, bird.getRect().y - 7, 44, 34, null);
 		g.setColor(Color.white);
 		g.setFont(new Font("Segoe UI", 1, 100));
 		if (!gameStarted)
@@ -256,9 +267,10 @@ public class GameWindow extends JFrame implements ActionListener, KeyListener, M
 	
     public static void paintPipe(Graphics g, Pipe p)
     {
-    	//g.drawImage(p.getFile(), (int)p.getRectangle().getX(), (int)p.getRectangle().getY(), (int)p.getRectangle().getWidth(), (int)p.getRectangle().getHeight(), null);
-		g.setColor(Color.green.darker());
-		g.fillRect(p.getRectangle().x, p.getRectangle().y, p.getRectangle().width, p.getRectangle().height);
+		Rectangle r = p.getRectangle();
+		// top pipes hang from y = 0, so flip them to put the lip at the gap
+		int capY = r.y == 0 ? r.height : 0;
+		g.drawImage(p.getImage(), r.x, r.y, r.x + r.width, r.y + r.height, 0, capY, 100, r.height - capY, null);
     }
 	
 	@Override

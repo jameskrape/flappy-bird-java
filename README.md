@@ -8,7 +8,7 @@ This project is pretty nostalgic for me. I took two years of computer science in
 
 Those classes really fueled my drive to get into computer science and analytics. I think it's important to look back at what you've built and see how far you've come since then. If you found this repo, I'd encourage you to do the same with the things you've written and built in the past.
 
-![The bird flying between two pipes](docs/screenshot.png)
+![Gameplay: the bird flies through five sets of pipes, then hits the ground](docs/gameplay.gif)
 
 ## Play it
 

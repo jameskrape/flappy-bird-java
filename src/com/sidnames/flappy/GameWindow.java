@@ -16,7 +16,6 @@ import javax.swing.JLabel;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
-import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Random;
@@ -216,14 +215,13 @@ public class GameWindow extends JFrame implements ActionListener, KeyListener, M
 	
 	private static Image loadImage(String name)
 	{
-		File file = new File("art", name);
 		try
 		{
-			return ImageIO.read(file);
+			return ImageIO.read(GameWindow.class.getResource("/art/" + name));
 		}
 		catch (IOException e)
 		{
-			throw new IllegalStateException("Cannot read " + file + ". Run the game from the repo folder.", e);
+			throw new IllegalStateException("Cannot read art/" + name, e);
 		}
 	}
 
